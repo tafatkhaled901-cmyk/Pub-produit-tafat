@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Pub Produit",
-    "slug": "pub-produit",
+    "slug": "pubphotoline",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -39,6 +39,12 @@
         }
       ],
       "expo-video"
-    ]
+    ],
+    "owner": "tafat1967s-team",
+    "extra": {
+      "eas": {
+        "projectId": "b3c9e90a-0254-4fa5-92f3-99c2333ba5ff"
+      }
+    }
   }
 }
