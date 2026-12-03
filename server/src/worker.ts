@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { downloadTo, exists, signedUrl, supabase, uploadFrom } from './db.js';
-import { env } from './env.js';
+import { env, MOCK_AI } from './env.js';
 import { analyzeProduct } from './pipeline/analyze.js';
 import { generateClip } from './pipeline/clips.js';
 import { frameTo916 } from './pipeline/frame.js';
@@ -64,10 +64,16 @@ async function runJob(job: VideoJob): Promise<void> {
       if (job.kind === 'remix') throw new Error('Clips du job source introuvables.');
       const imageUrl = await signedUrl(`${shared}/framed.jpg`, 3600);
       const prompts = analysis.motion_prompts;
-      await Promise.all([
-        generateClip({ framedImagePath: framed, imageUrl, prompt: prompts[0], outPath: clip1, variant: 0 }),
-        generateClip({ framedImagePath: framed, imageUrl, prompt: prompts[1], outPath: clip2, variant: 1 }),
-      ]);
+      const clip = (i: 0 | 1, outPath: string) =>
+        generateClip({ framedImagePath: framed, imageUrl, prompt: prompts[i], outPath, variant: i });
+      if (MOCK_AI) {
+        // Clips fabriqués sur place par FFmpeg : un à la fois, pour ménager la mémoire du serveur.
+        await clip(0, clip1);
+        await clip(1, clip2);
+      } else {
+        // Clips IA fabriqués chez le fournisseur : les deux en parallèle.
+        await Promise.all([clip(0, clip1), clip(1, clip2)]);
+      }
       await Promise.all([
         uploadFrom(clip1, clipPaths[0], 'video/mp4'),
         uploadFrom(clip2, clipPaths[1], 'video/mp4'),
@@ -119,6 +125,11 @@ async function handle(job: VideoJob): Promise<void> {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`[worker] job ${job.id} en échec (tentative ${job.attempts}) : ${message}`);
+    // Cause technique gardée en base (jamais montrée à l'utilisateur) pour le diagnostic.
+    await supabase
+      .from('video_jobs')
+      .update({ debug_error: `tentative ${job.attempts} : ${message}`.slice(0, 2000) })
+      .eq('id', job.id);
     if (err instanceof UserFacingError && err.final) {
       await fail(job, err.message);
     } else if (job.attempts < 2) {

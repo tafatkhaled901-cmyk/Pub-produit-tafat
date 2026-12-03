@@ -101,7 +101,7 @@ export async function montage(input: MontageInput): Promise<void> {
 
   const finalFrames = FINAL_SECONDS * FPS;
   const finalFilter =
-    `[2:v]scale=${WIDTH * 2}:${HEIGHT * 2},` +
+    `[2:v]scale=${WIDTH}:${HEIGHT},` +
     `zoompan=z='1+0.06*on/${finalFrames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'` +
     `:d=${finalFrames}:s=${WIDTH}x${HEIGHT}:fps=${FPS},setsar=1[v2]`;
 
@@ -160,7 +160,7 @@ export async function mockClip(framedImage: string, outPath: string, variant: 0 
   await ffmpeg([
     '-i', framedImage,
     '-vf',
-    `scale=${WIDTH * 2}:${HEIGHT * 2},zoompan=z='${zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'` +
+    `scale=${WIDTH}:${HEIGHT},zoompan=z='${zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'` +
       `:d=${frames}:s=${WIDTH}x${HEIGHT}:fps=${FPS},format=yuv420p`,
     '-t', String(CLIP_SECONDS),
     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23',
