@@ -1,11 +1,9 @@
 # Musiques
 
-Déposer ici des MP3 **sous licence commerciale** (aucun fichier n'est fourni), nommés par ton :
+9 boucles de 16 secondes, nommées par ton (`dynamique-1.mp3` … `humoristique-3.mp3`).
 
-```
-dynamique-1.mp3      dynamique-2.mp3      dynamique-3.mp3
-professionnel-1.mp3  professionnel-2.mp3  professionnel-3.mp3
-humoristique-1.mp3   humoristique-2.mp3   humoristique-3.mp3
-```
+Elles sont composées par programme avec `scripts/make-music.py` (aucun échantillon extérieur),
+donc libres de droits. Pour les régénérer : `python3 scripts/make-music.py`.
 
-Tant qu'un fichier manque, la vidéo correspondante est rendue sans musique.
+On peut remplacer n'importe quel fichier par un morceau sous licence commerciale,
+en gardant le même nom. Si un fichier manque, la vidéo est rendue sans musique.
