@@ -1,0 +1,59 @@
+name: APK Android
+
+# Compile l'app mobile en APK installable et la publie dans « Releases ».
+# Se lance à chaque modification du dossier mobile, ou à la main (onglet Actions).
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_PUBLIC_API_URL: https://pub-produit-tafat-production.up.railway.app
+      EXPO_PUBLIC_SUPABASE_URL: https://fcczsbhqlyqltwlqujms.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_O-qu8olF2t4Ufg8Gbs07Jw_uyNRGJjw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Générer le projet Android
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Compiler l'APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Publier l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk PubProduit.apk
+          TAG="apk-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" PubProduit.apk \
+            --title "Pub Produit – APK n°${GITHUB_RUN_NUMBER}" \
+            --notes "APK de test. Sur le téléphone : télécharger PubProduit.apk, l'ouvrir, autoriser l'installation depuis cette source."
